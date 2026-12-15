@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星海巡游 · Stellar Odyssey</title>
+<meta name="description" content="穿越五个星域，倾听归潮号的回声，寻找双生黎明。">
+<meta name="theme-color" content="#020611">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--cyan:#95f5ff;--ink:#e9f7ff;--muted:#b4cad7;--pad:clamp(26px,4.7vw,110px);--gap:clamp(10px,1.3vw,30px);--thumb:clamp(49px,4.7vw,78px)}
+html,body{margin:0;background:#020611;color:var(--ink);overflow:hidden;font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;width:100%;height:100%;user-select:none}
+#launch{position:fixed;inset:0;z-index:5;text-align:center;display:grid;place-items:center;background:radial-gradient(ellipse at 15% 12%,#165987 0,transparent 56%),radial-gradient(ellipse at 82% 85%,#36276f,transparent 55%),#020611}
+#launch>div{padding:24px;max-width:410px}
+#launch small{letter-spacing:.36em;color:#95f5ff}
+#launch p{font-size:16px}
+#simple{margin-top:24px}
+body.ready #launch{display:none}
+body:not(.ready) .hud{visibility:hidden}
+button{font:inherit;font-size:14px;color:inherit;cursor:pointer;padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:color .2s,background .2s,transform .25s,border-color .25s,opacity .25s;text-shadow:0 1px 6px #0007;touch-action:manipulation}
+button:focus-visible{outline:2px solid white;outline-offset:6px}
+button:hover{color:var(--cyan)}button:active{transform:scale(.93)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#space,canvas,#shade{position:absolute;inset:0;width:100%;height:100%}
+#space{cursor:grab;touch-action:none}#space:active{cursor:grabbing}
+#fx,#shade{pointer-events:none}
+#shade{background:linear-gradient(180deg,#0207119c,transparent 19%,transparent 54%,#01051155 69%,#01050feb 100%),linear-gradient(40deg,#00061773,transparent 44%);transition:opacity .7s}
+.hud{position:absolute;transition:opacity .55s;text-shadow:0 2px 14px #000a}
+header,main{left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+header{top:max(24px,4.6vh,env(safe-area-inset-top))}
+.tools,nav,section{pointer-events:auto}
+.brand,.tools,#row,#nodes,#number,#route,footer,footer span{display:flex;align-items:center}
+.brand{gap:14px;letter-spacing:.18em;font-weight:600;font-size:22px;line-height:1.2}
+.brand svg{width:48px;height:48px;filter:drop-shadow(0 0 12px #89c7ff56)}
+small{display:block;font:10px/1.7 'Segoe UI',sans-serif;letter-spacing:.25em;color:var(--muted)}
+.brand small{font-size:9px;letter-spacing:.21em;margin-top:3px}
+.tools{gap:clamp(9px,1.35vw,25px)}
+.tools button:not(.pill),#show,#close{width:36px;height:40px}
+#audio.on{color:var(--cyan);filter:drop-shadow(0 0 6px #57fff5)}
+.pill{height:43px;border-radius:99px;letter-spacing:.09em;padding:0 21px;border:1px solid #bfe6fd61;background:#02142968;backdrop-filter:blur(14px)}
+.pill svg{width:17px;height:17px}
+.pill:hover,.pill.on{background:#62cde126;color:var(--cyan);border-color:#99ecf199}
+main{bottom:clamp(78px,12.5vh,180px);align-items:flex-end;gap:14px}
+#number{letter-spacing:.23em;font-size:12px;font-weight:500;color:var(--cyan);gap:12px}
+#number:before{content:'';height:1px;width:37px;background:var(--cyan);box-shadow:0 0 7px #6bcaf6}
+h1{font-size:clamp(44px,4.45vw,85px);letter-spacing:.12em;margin:14px 0 13px -2px;font-weight:500;line-height:1.25}
+#meta{font-size:clamp(14px,1.08vw,18px);letter-spacing:.09em;color:#c0d3e2;white-space:nowrap}
+#pulse,#resume{margin-top:30px;background:#dbf9ff;color:#042538;border:none;text-shadow:none;font-weight:600;height:48px;font-size:15px;letter-spacing:.1em;min-width:156px;box-shadow:0 0 32px #65c0f32b}
+#pulse:hover,#resume:hover{background:white;box-shadow:0 0 32px #65daff69}
+#pulse svg{height:20px;width:20px}
+#route{font-size:12px;letter-spacing:.17em;color:#c2d4e5;gap:15px;margin:0 2px 22px}
+#route i{flex:1;height:1px;background:linear-gradient(90deg,#b9ddf96b,#b9ddf928)}
+#row{gap:var(--gap)}
+#back,#forward{border:1px solid #caeaff55;background:#08192769;width:36px;height:36px;border-radius:50%;margin-bottom:25px}
+#back:hover,#forward:hover{border-color:var(--cyan)}
+#back svg,#forward svg{width:17px}
+#nodes{gap:var(--gap)}
+.node{flex-direction:column;gap:11px;font-size:12px;letter-spacing:.09em;color:#adbed3;white-space:nowrap;line-height:16px;position:relative}
+.node .disc{display:grid;place-items:center;position:relative;width:var(--thumb);height:var(--thumb);border-radius:50%;background:#07132799;transition:.33s}
+.node img{position:absolute;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.disc:after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1px solid #9bc0d32e;transition:.3s}
+.node:hover .disc{transform:translateY(-3px)}
+.node.active,.node:hover{color:#efffff}
+.active .disc:after{border-color:#aef5ff;box-shadow:0 0 16px #6edcff47;inset:-4px}
+.node.done .disc:before{content:'';width:6px;height:6px;background:var(--cyan);box-shadow:0 0 6px var(--cyan);position:absolute;bottom:0;right:5%;transform:rotate(45deg);z-index:2}
+#scale{right:var(--pad);top:45%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;width:36px}
+#scale button{font:300 23px/34px 'Segoe UI';width:36px;height:36px;text-shadow:0 0 4px #021124,0 2px 8px #021124}
+#scale{filter:drop-shadow(0 1px 4px #011627)}
+#ruler{height:92px;width:12px;background:repeating-linear-gradient(#caeaff80 0 1px,transparent 1px 7px);position:relative;margin:5px 0}
+#ruler i{position:absolute;width:22px;margin-left:-5px;height:2px;background:var(--cyan);box-shadow:0 0 9px #86f6ff;bottom:33%}
+output{font:12px 'Segoe UI';letter-spacing:.1em;color:var(--muted)}
+footer{bottom:4.6vh;left:var(--pad);right:var(--pad);gap:30px;color:#a1b3c4;font-size:12px;letter-spacing:.055em;pointer-events:none}
+footer span{gap:9px}footer svg{width:16px;height:16px}b{font-weight:400;border:1px solid #aec9df59;border-radius:4px;padding:1px 5px;line-height:15px}b+b{margin-left:-5px}
+#status{position:absolute;top:15%;width:100%;text-align:center;color:var(--cyan);letter-spacing:.15em;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 7px #000,0 2px 14px #000}
+#status.visible{opacity:1}
+#show{display:none;position:absolute;top:5%;right:var(--pad);opacity:.22}
+#show:hover{opacity:1}body.clean #show{display:flex}body.clean{cursor:none}
+.clean .hud,.clean #shade,.clean #status,.jump main,.jump #scale,.jump footer{opacity:0;pointer-events:none}
+.clean .hud *,.jump main *{pointer-events:none}
+[hidden]{display:none!important}
+#info{position:absolute;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,#010714ae,transparent 88%);padding-left:var(--pad)}
+article{padding:36px;width:min(425px,91vw);max-height:92dvh;overflow:auto;border-radius:22px;background:#071523de;backdrop-filter:blur(26px);border:1px solid #a2e6ff38;position:relative;animation:appear .35s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+#close{position:absolute;right:17px;top:15px}
+h2{font-weight:500;letter-spacing:.12em;margin:14px 0;font-size:32px}
+p{margin:10px 0 0;font-size:15px;color:#c5d7e5;line-height:1.95}
+dl{display:grid;grid-template-columns:auto 1fr;gap:11px;font-size:14px;margin:23px 0;padding:18px 0;border-block:1px solid #ffffff21}dt{color:#9bafc3}dd{text-align:right}
+#wave{display:flex;align-items:center;gap:3px;height:25px}#wave i{flex:1;background:#7bf4ff}
+#echo{color:#afedf8}#resume{margin-top:20px;height:44px}
+body.reading .hud,body.reading #show{visibility:hidden}
+@media(max-width:960px){:root{--pad:3.6vw;--gap:10px;--thumb:44px}.node{font-size:11px;letter-spacing:0}.tools{gap:8px}#back,#forward{width:29px;height:29px}}
+@media(max-width:740px) and (orientation:portrait), (max-aspect-ratio:4/5){
+:root{--pad:6vw;--thumb:clamp(32px,10.4vw,64px);--gap:2vw}
+header{top:max(21px,env(safe-area-inset-top))}.brand{gap:6px;font-size:16px}.brand small{font-size:6px}.brand svg{width:32px;height:32px}
+.tools{gap:3px}.tools button:not(.pill){width:31px}.tools svg{width:18px}.tools .pill{font-size:11px;padding:0 10px;gap:4px;height:33px}
+#scale{display:none}footer{display:none}main{bottom:max(4vh,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:4vh}
+h1{font-size:clamp(32px,5vh,56px);margin:6px 0}#meta{font-size:12px}#number{font-size:10px}
+#identity{position:relative}#pulse{position:absolute;bottom:20px;right:0;font-size:12px;padding:0 13px;min-width:auto;height:39px;gap:7px}
+#row,#nodes{justify-content:space-between}#nodes{flex:1}.node{gap:9px;font-size:10px}
+#route{font-size:11px;margin:0 0 13px}#info{padding-left:4.5vw}article{padding:25px}
+#shade{background:linear-gradient(#01071099,transparent 24%,transparent 48%,#01071188 64%,#010611ef)}
+}
+@media(max-height:600px) and (orientation:landscape){
+:root{--thumb:36px;--gap:9px;--pad:4vw}header{top:13px}.brand{font-size:16px;gap:7px}.brand svg{width:34px;height:34px}.brand small{font-size:7px}
+footer,#scale{display:none}main{bottom:6vh}h1{font-size:32px;margin:7px 0}#pulse{margin-top:14px;height:37px;font-size:13px;min-width:123px}#meta{font-size:11px}#route{margin-bottom:13px;font-size:10px}.node{font-size:10px}
+}
+@media(max-width:390px){#fullScreen{display:none}}
+@media(max-width:600px) and (orientation:landscape){#route,#back,#forward{display:none}#nodes{gap:5px}#meta{letter-spacing:0}}
+@media(pointer:coarse){
+  #info article{max-height:89vh}
+  #desc,#echo{font-size:16px}
+  #nav .node{font-size:12px;letter-spacing:0}
+  #identity #pulse{font-size:14px;min-height:42px}
+  #nav #route{font-size:12px}
+  #nav{margin-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media(max-width:390px) and (orientation:portrait){
+  #back,#forward{display:none}
+  #nodes{justify-content:space-around}
+  :root{--thumb:11vw}
+  #pulse{bottom:29px}
+}
+</style>
+</head>
+<body>
+<div id="launch">
+<div><small>STELLAR ODYSSEY</small><h2>星海巡游</h2>
+<p id="launchText">正在进入星海… 如果画面停在这里，请在手机浏览器中打开网页链接。</p>
+<noscript><p>当前预览未启用脚本，请用浏览器打开链接。</p></noscript>
+<button class="pill" id="simple" hidden>使用轻量模式</button>
+</div></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="orbit" viewBox="0 0 48 48"><g transform="rotate(-32 24 24)"><ellipse cx="24" cy="24" rx="24" ry="8" stroke-width="1.7"/><ellipse cx="24" cy="24" rx="16" ry="16" stroke-width="1.5" stroke-dasharray="52 7 33 10"/></g><path d="M25 6Q26 22 37 23Q26 25 25 40Q23 25 13 23Q23 22 25 6" fill="currentColor" stroke="none"/><circle r="2.3" cx="40" cy="10" fill="#83f6ff" stroke="none"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 10v4m4.5-6v8M12 9v6m4.5-7v8M21 10v4"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+<symbol id="collapse" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+<symbol id="auto" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8Z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5M8 20H3v-4M2 12h20"/><circle cx="12" cy="12" r="5"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M4 5l7-2 3 2 6-1v15l-6 1-3-2-7 2zM11 3v15m3-13v15"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+</svg>
+<div id="space">
+<canvas id="world"></canvas><canvas id="fx"></canvas>
+</div>
+<div id="shade"></div>
+<header class="hud">
+<div class="brand"><svg><use href="#orbit"/></svg><div>星海巡游<small>STELLAR ODYSSEY</small></div></div>
+<div class="tools">
+<button id="tour" class="pill" title="自动巡航（空格）"><svg><use href="#auto"/></svg><span>自动巡航</span></button>
+<button id="audio" title="开启氛围音乐（M）" aria-label="开启氛围音乐"><svg><use href="#mute"/></svg></button>
+<button id="hide" title="隐藏界面（H）" aria-label="隐藏界面"><svg><use href="#eye"/></svg></button>
+<button id="fullScreen" title="切换全屏（F）" aria-label="切换全屏"><svg><use href="#full"/></svg></button>
+</div>
+</header>
+<main class="hud">
+<section id="identity">
+<div id="number"></div>
+<h1 id="name"></h1>
+<div id="meta"></div>
+<button id="pulse" class="pill"><svg><use href="#scan"/></svg><span>扫描星体</span></button>
+</section>
+<nav id="nav" aria-label="星际航线">
+<div id="route"><span>跃迁航线</span><i></i><span id="progress"></span></div>
+<div id="row">
+<button id="back" title="上一星域（←）" aria-label="上一星域"><svg><use href="#prev"/></svg></button>
+<div id="nodes"></div>
+<button id="forward" title="下一星域（→）" aria-label="下一星域"><svg><use href="#next"/></svg></button>
+</div>
+</nav>
+</main>
+<div class="hud" id="scale"><button id="plus" title="靠近" aria-label="靠近">+</button><div id="ruler"><i></i></div><button id="minus" title="远离" aria-label="远离">−</button><output id="ratio"></output></div>
+<footer class="hud"><span><svg><use href="#drag"/></svg>拖动环绕</span><span><svg><use href="#zoom"/></svg>滚轮缩放</span><span><b>←</b><b>→</b>切换星域</span><span><b>H</b>沉浸模式</span></footer>
+<button id="show" title="显示界面" aria-label="显示界面"><svg><use href="#eye"/></svg></button>
+<div id="status" role="status"></div>
+<div id="info" hidden>
+<article role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+<button id="close" title="关闭（Esc）" aria-label="关闭"><svg><use href="#x"/></svg></button>
+<small id="record"></small><h2 id="infoTitle"></h2><p id="desc"></p>
+<dl id="facts"></dl><div id="wave"></div><p id="echo"></p><button id="resume" class="pill"></button>
+</article>
+</div>
+<script id="fragment" type="x-shader/x-fragment">precision highp float;
+uniform vec2 res, center, angle;
+uniform float tick, zoom, jump, item, thumb;
+uniform sampler2D sky, grain;
+const float PI=3.14159265;
+mat2 rot(float a){
+  float s=sin(a), c=cos(a);
+  return mat2(c,s,-s,c);
+}
+float sat(float a){return clamp(a,0.,1.);}
+float sq(float x){return x*x;}
+float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+vec4 tex(vec2 p){return texture2D(grain,p);}
+float noise(vec2 p){return tex(p).r;}
+float skyNoise(vec3 p){
+  vec3 w=abs(p);w*=w;w*=w;
+  return dot(w,vec3(noise(p.yz*.52),noise(p.xz*.52),noise(p.xy*.52)))/max(.001,w.x+w.y+w.z);
+}
+vec3 hazeColor(){
+  if(item<.5)return vec3(.18,.62,1.);
+  if(item<1.5)return vec3(1.,.27,.064);
+  if(item<2.5)return vec3(1.,.51,.22);
+  if(item<3.5)return vec3(.14,1.,.83);
+  if(item<4.5)return vec3(.6,.29,1.);
+  return vec3(1.,.72,.32);
+}
+vec3 stars(vec2 v){
+  v.y=1.-v.y;
+  float asp=res.x/res.y;
+  vec2 sz=vec2(min(1.,asp*.5625),min(1.,1.7778/asp));
+  vec2 a=v-.5;
+  if(item>1.5&&item<3.5)a.x=-a.x;
+  if(item>3.5)a.y=-a.y;
+  vec2 mv=vec2(sin(angle.x*.67+.07*tick),sin(angle.y+.048*tick));
+  vec2 uv=a*sz*(.96-.04*(zoom-1.))+.5+mv*(.52-sz*.5);
+  vec3 c=texture2D(sky,clamp(uv,.001,.999)).rgb;
+  if(item<.5)c=c*vec3(.88,.88,1.)+.014;
+  else if(item<1.5)c=vec3(c.b*1.06,c.r*.75+c.g*.14,c.r*.62+c.b*.1);
+  else if(item<2.5)c=vec3(c.b*.58,c.g*.49,c.r*.55+c.b*.32);
+  else if(item<3.5)c=vec3(c.r*.67+c.b*.08,c.b*.94,c.g*.9);
+  else if(item<4.5)c=vec3(c.g*.88,c.r*.45+c.g*.23,c.b*1.1);
+  else c=vec3(c.b*1.08,c.g*.89,c.r*.9);
+  c*=.94-.34*length(a);
+  if(thumb>.5)return vec3(.015,.043,.08);
+  return c+vec3(.001,.006,.013);
+}
+vec3 sphereSurface(vec3 n,vec3 v,vec3 sun,float rim,float lam,float day){
+  vec3 atm=hazeColor();
+  vec3 nn=n;
+  nn.xz=rot(tick*.026)*nn.xz;
+  float amp=skyNoise(nn);
+  float q=skyNoise(nn*3.3+amp*.15);
+  float tiny=skyNoise(nn*12.5+q*.12);
+  vec3 c=vec3(0.);
+  float spec=pow(max(0.,dot(reflect(-sun,n),v)),22.);
+  if(item<.5){
+    // Differential rotation and thin turbulent cloud belts
+    float lat=nn.y+.055*(amp-.53)+.021*(q-.5)+.008*(tiny-.5);
+    float flows=tex(vec2(lat*.16+amp*.023,lat*.86)).g;
+    float fine=tex(vec2(.16+q*.005,lat*3.25)).r;
+    float b=.42+.22*sin(lat*17.+amp*2.)+.18*sin(lat*45.)+.64*(flows-.5)+.54*(fine-.5);
+    float band=smoothstep(.06,.97,b);
+    vec3 ocean=mix(vec3(.03,.135,.32),vec3(.25,.63,.82),band);
+    vec3 cloud=mix(vec3(.25,.49,.73),vec3(.95,.95,.9),sat((b+tiny-.45)*.9));
+    float curl=smoothstep(.42,.66,amp*.45+tiny*.26+q*.29+(flows-.5)*.26);
+    c=mix(ocean,cloud,curl)*(.82+.4*tiny);
+    c=mix(c,vec3(1.,.8,.52),smoothstep(.74,.93,b)*smoothstep(.29,.57,q)*.75);
+    float dist=-n.y/sun.y;
+    float rel=length((n+dist*sun).xz);
+    float shadow=step(0.,dist)*smoothstep(1.27,1.5,rel)*(1.-smoothstep(2.,2.24,rel));
+    day*=1.-shadow*.57;
+    c=c*(.082+.98*day)+vec3(.17,.4,.74)*spec*.21;
+  }else if(item<1.5){
+    float rock=amp*.58+q*.27+tiny*.15;
+    float cracks=abs(rock-.52);
+    float fiss=exp(-cracks*118.)+.48*exp(-cracks*27.);
+    c=vec3(.62,.26,.17)*(.18+rock*.67)*(.19+day)*(.34+tiny);
+    c+=vec3(1.,.18,.009)*fiss*(.6+.43*sin(tick*.68+q*7.));
+    c+=vec3(1.,.55,.13)*smoothstep(.91,1.37,fiss);
+    c+=vec3(.54,.043,.002)*smoothstep(.57,.69,rock);
+  }else if(item<3.5){
+    float h=amp*.57+q*.32+tiny*.11+.35*pow(abs(n.y),4.);
+    float ice=smoothstep(.514,.56,h);
+    float shelf=exp(-46.*abs(h-.53));
+    c=mix(vec3(.014,.18,.32),vec3(.62,.96,1.)*(.24+tiny*.97),ice);
+    c=(c+vec3(.08,.37,.28)*shelf)*(.07+day);
+    c+=vec3(.6,.97,1.)*spec*(1.-ice)*.65;
+    float aur=exp(-60.*abs(abs(nn.y)-.72-.4*(q-.5)));
+    c+=vec3(.03,1.,.57)*(aur*.69+.16*shelf)*(1.-day);
+  }else{
+    float cells=.35*amp+.39*q+.26*tiny;
+    c=mix(atm*.48,atm*1.7+.24,smoothstep(.27,.75,cells));
+    c+=vec3(.96,.84,.65)*smoothstep(.57,.72,amp*.6+tiny*.4);
+    c+=atm*rim;
+  }
+  c+=atm*(.25+.65*day)*pow(rim,2.)+vec3(.6,.84,1.)*pow(rim,6.)*(.2+day);
+  c+=atm*day*.2;
+  return c;
+}
+vec3 singularity(vec2 p,vec2 uv,float radius,vec3 bg){
+  float r=length(p)+.00001;
+  vec2 d=p/r;
+  float spin=angle.x+tick*.16;
+  vec3 gold=vec3(1.,.49,.17);
+  float warp=1./(1.+r*r*3.);
+  vec3 c=stars(uv+d*warp*.81)*(.95-.75*warp);
+  float upper=.88-.11*abs(angle.y);
+  float h=abs(p.y)-upper*exp(-sq(p.x*.9))*mix(.68,1.,smoothstep(-.02,.02,p.y));
+  float disk=length(vec2(p.x,p.y/(.108+.1*abs(sin(angle.y)))));
+  float arcDist=abs(h)*(.86+.3*abs(p.x));
+  float details=noise(vec2(r*.52+spin*.08,arcDist*6.));
+  float filaments=.43+1.2*details+.23*sin(arcDist*250.+details*4.+r*5.);
+  float intensity=(.67+.34*cos(p.x*1.8+.64))*filaments;
+  float arcLight=exp(-arcDist*10.)+exp(-arcDist*44.);
+  float ringLight=exp(-abs(r-.81)*46.)*1.46+exp(-abs(r-.82)*8.)*.42;
+  c+=gold*(ringLight+arcLight*intensity*(1.-smoothstep(1.,3.,r)))+vec3(1.,.85,.7)*exp(-abs(r-.805)*137.);
+  c+=vec3(.84,.31,.13)*exp(-abs(r-.97)*2.6)*.58;
+  c*=smoothstep(.757,.799,r);
+  float belt=exp(-abs(disk-1.38)*1.9)+.4*exp(-abs(disk-1.7)*.78);
+  float f=tex(vec2(spin*.08+p.x*.31,disk*2.)).g;
+  belt*=.38+f*1.4;
+  c+=gold*belt*mix(.16,1.,(1.-smoothstep(-.16,.05,p.y)))+.58*vec3(1.,.89,.67)*pow(belt,3.);
+  c+=gold*exp(-abs(p.y)*65.)*(1.-smoothstep(1.,3.,r))*.44;
+  return mix(bg,c,1.-smoothstep(2.65,3.75,r));
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/res;
+  float span=min(res.y,res.x*.91);
+  vec2 p=(gl_FragCoord.xy-center*res)/span;
+  float len=length(p);
+  vec3 bg=stars(uv);
+  float z=zoom*(1.-jump*.91);
+  float size=.279*z;
+  if(item>3.5&&item<4.5)size*=.51;
+  if(item>4.5)size*=.74;
+  vec3 atm=hazeColor();
+  float roll=.286;
+  if(item>.5)roll=-.207;
+  if(item>2.5)roll=.38;
+  vec2 px=rot(-roll)*p;
+  vec3 col=bg;
+  if(item>1.5&&item<2.5){
+    col=singularity(px/size,uv,size,bg);
+  }else{
+    float focal=1.58;
+    float d=sqrt(1.+sq(focal/size));
+    vec3 eye=vec3(0.,0.,d);
+    vec3 ray=normalize(vec3(px,-focal));
+    vec3 sun=normalize(vec3(-.88,.43,.22));
+    float b=.225+angle.y;
+    mat2 ry=rot(angle.x);
+    mat2 rx=rot(-b);
+    eye.yz=rx*eye.yz;
+    ray.yz=rx*ray.yz;
+    sun.yz=rx*sun.yz;
+    sun.y=max(.085,sun.y);
+    eye.xz=ry*eye.xz;
+    ray.xz=ry*ray.xz;
+    sun.xz=rot(angle.x*.34)*sun.xz;
+    sun=normalize(sun);
+    float proj=-dot(ray,eye);
+    float rr=len/size;
+    float delta=(1.-rr*rr)/(1.+sq(len/focal));
+    float hit=proj-sqrt(max(delta,0.));
+    float side=sat(.48+.51*dot(normalize(px+.0001),vec2(-.91,.44)));
+    float edge=abs(rr-1.);
+    float halo=(.36*exp(-edge*8.)+.64*exp(-edge*48.)+1.1*exp(-edge*168.));
+    if(item>3.5){
+      vec2 magnetic=vec2(px.x+.08*sin(angle.x)*px.y,px.y)/size;
+      float jet=exp(-abs(magnetic.x)*11./(1.+.5*abs(magnetic.y)))*exp(-.42*abs(magnetic.y));
+      if(item<4.5)col+=(vec3(.58,.3,1.)*2.4+.3)*jet*(.95+.4*sin(tick*4.));
+      halo+=.32*exp(-edge*1.8)+.32*exp(-edge*5.)*(.24+noise(p*1.2+tick*.01));
+      side=1.;
+    }
+    col+=atm*halo*(.17+.87*side);
+    if(delta>=0.){
+      vec3 n=normalize(eye+hit*ray);
+      float lam=dot(n,sun);
+      float lambert=pow(sat((lam+.07)*.94),.68);
+      float rim=1.-sat(dot(-ray,n));
+      vec3 body=sphereSurface(n,-ray,sun,rim,lam,lambert);
+      body+=atm*(.08+side*.44)*exp(-edge*55.);
+      col=mix(col,body,smoothstep(0.,1.5/(span*size),1.-rr));
+    }
+    if(item<.5 || (item>2.5 && item<3.5)){
+      float t=-eye.y/(ray.y+.00001);
+      vec3 rp=eye+ray*t;
+      float r=length(rp);
+      if(t>0.&&(delta<0.||t<hit)&&r>1.207&&r<2.34){
+        float stepR=t*length(rp/r-vec3(0.,dot(ray,rp/r)/(ray.y+.00001),0.))/(span*focal);
+        float dust=noise(vec2(r*3.1,.116));
+        float bands=.085*sin(r*132.)*(1.-smoothstep(.008,.023,stepR));
+        bands+=.08*cos(r*320.)*(1.-smoothstep(.003,.009,stepR));
+        float belts=.21+.38*noise(vec2(.17,r*.75))+.35*dust+bands;
+        float gap=.15+.85*smoothstep(.011,.02,abs(r-1.936));
+        gap*=.31+.69*smoothstep(.001,.006,abs(r-1.594));
+        float strength=smoothstep(1.21,1.62,r)*(1.-smoothstep(2.12,2.34,r));
+        strength=max(strength,smoothstep(1.29,1.31,r)*(1.-smoothstep(1.34,1.35,r))*.55);
+        float sh=dot(rp,sun);
+        float lit=(sh<0.)?smoothstep(.91,1.07,length(rp-sun*sh)):1.;
+        float stripe=tex(vec2(r*.47,.46)).g;
+        vec3 tinge=mix(vec3(.39,.62,.78),vec3(1.,.89,.68),sat((stripe-.25)*2.5));
+        vec3 rc=tinge*(.07+lit*(.38+belts*.92))+(dust-.47)*.10;
+        float a=gap*sat(strength*belts*1.59);
+        if(item>2.5){
+          rc=vec3(.59,1.,.99)*(.32+lit);
+          a*=.1+.88*exp(-abs(r-1.91)*114.)+.62*exp(-abs(r-1.62)*126.);
+        }
+        col=mix(col,rc,a);
+      }
+    }
+    // Satellites follow inclined orbits, including transits and eclipses.
+    if((item<1.5||item>4.5)&&thumb<.5){
+      for(int i=0;i<2;i++){
+        float k=float(i);
+        float phase=tick*(.039-.013*k)+.43+2.58*k;
+        vec3 pos=vec3(cos(phase),.18*sin(phase*2.),sin(phase))*(2.01+.65*k);
+        if(item>4.5)pos*=.86;
+        pos.xy=rot(-.67+k*.76)*pos.xy;
+        float rad=.128-.047*k;
+        if(item>4.5)rad=.58-.51*k;
+        vec3 rel=pos-eye;
+        float dst=dot(rel,ray);
+        vec3 diff=ray*dst-rel;
+        float l=length(diff)/rad;
+        if(dst>0.&&(delta<0.||dst<hit)){
+          if(item>4.5&&i==0)col+=vec3(.21,.61,1.)*(exp(-abs(l-1.)*7.)+.45*exp(-abs(l-1.)*1.1));
+          if(l<1.){
+            vec3 normal=diff/rad-ray*sqrt(max(0.,1.-l*l));
+            float h=skyNoise(normal*1.6);
+            float day=sat(dot(normal,sun));
+            vec3 moon=vec3(.78,.82,.95)*(.24+h)*(.063+day);
+            if(item>4.5&&i==0)moon=vec3(.45,.78,1.)*(1.1+h)+.15*noise(px*9.);
+            col=mix(col,moon,smoothstep(0.,.055,1.-l));
+          }
+        }
+      }
+    }
+  }
+  col+=hash(gl_FragCoord.xy)/255.;
+  col*=1.-.36*smoothstep(.4,.75,length(uv-.5));
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+<script>
+const imagePath="./nebula.png";
+'use strict';
+const $=id=>document.getElementById(id), TAU=2*Math.PI, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const data=[
+  ['澜环星','AURELIA','气态巨行星','1,640','#89eaff','风暴在赤道上跑了四百年。顺着光照的方向看去，行星环里有一道细缝，长夜从那里透出一点白昼。',['赤道直径','146,200 km','自转周期','11 时 37 分','星环成分','水冰与硅酸盐'],'第一段回声来自一艘失踪的测绘船。它把母星的海浪声刻在了冰粒里。'],
+  ['烬海','CINDRA','熔岩行星','3,207','#ff925b','这颗星曾经冰封。如今潮汐把地壳撕开，熔岩沿着旧河道奔涌，黑夜成了它最亮的半球。',['赤道直径','18,340 km','自转周期','39 个地球日','地表温度','1,730 °C'],'熔岩间歇明灭，拼出一串呼号。是那艘船的名字，归潮号。'],
+  ['寂渊','UMBRA','旋转黑洞','8,901','#ffc07b','这里的光走着弯路。你看到的上下两道弧光，其实来自同一片吸积盘，远处的星空在它身后折叠。',['估算质量','86 万个太阳','视界半径','约 220 万 km','观测位置','外盘上方'],'引力拉长了一句话。还原之后，能听见船长说，“我们找到了第二轮太阳。”'],
+  ['霜弦','NIVALIS','冰海行星','12,480','#7affd6','绿色极光扫过冰盖。每隔十七个小时，冰下的潮水就把整片大陆托起，发出横跨半球的低鸣。',['赤道直径','23,410 km','冰盖厚度','6.4 km','海洋深度','约 120 km'],'冰下传来同样的旋律。归潮号留下了一幅星图，缺了最后一个定位点。'],
+  ['紫极','VELA','脉冲星','26,050','#d4a8ff','诞生于一场超新星爆发的残核，仍在疾速旋转。它的辐射束扫过星海，给远行者报时。',['赤道直径','24 km','脉冲周期','0.092 秒','磁场强度','8 千万 T'],'脉冲之间藏着最后一组数字。五段回声合在一起，指向一对共舞的恒星。'],
+  ['双生黎明','GEMINI','隐藏双星系统','42,176','#ffe7a4','一蓝一金的两颗太阳绕着共同的引力中心运行。归潮号在这里停了下来，面朝一颗生长着森林的小小卫星。',['主星光谱','金色 · G 型','伴星光谱','蓝白色 · B 型','公转周期','72 个地球日'],'“收到回声的旅人，这里是归潮号。海浪声是给你留的。欢迎回家。”']
+];
+let world=$('world');const fx=$('fx'),ctx=fx.getContext('2d'),body=document.body,space=$('space');
+let w=0,h=0,dpr=1,cx=.59,cy=.459,portrait=false;
+let current=0,yaw=0,pitch=0,zoom=1,targetYaw=0,targetPitch=0,targetZoom=1;
+let clock=0,last=0,motion=0,scan=0,travel=null,touring=false,tourTime=0,hidden=false,sounding=false;
+let found=new Set(),paint,gl,raf,skyImage=new Image();
+const touchDevice=matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>1;
+const textureSize=touchDevice?512:1024;
+let simpleMode=false,started=false;
+let seed=1897;
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+try{found=new Set(JSON.parse(localStorage.getItem('stellarsea.echoes.v1')||'[]').filter(i=>Number.isInteger(i)&&data[i]))}catch{}
+function unlocked(){return data.slice(0,5).every((_,i)=>found.has(i))}
+function setIcon(id,icon){$(id).querySelector('use').setAttribute('href','#'+icon)}
+function resize(){
+  w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);portrait=matchMedia('(max-width:740px) and (orientation:portrait), (max-aspect-ratio:4/5)').matches;
+  cx=portrait?.5:w/h>1.4?.567:.53;cy=portrait?.385:.428;
+  dpr=Math.min(devicePixelRatio||1,1.8,Math.sqrt((simpleMode?650000:touchDevice?1050000:2900000)/(w*h)));
+  for(let c of [world,fx]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function buildNoise(){
+  const N=textureSize,arr=new Uint8Array(N*N*4),sum=new Float32Array(N*N);
+  for(let channel=0;channel<2;channel++){
+    sum.fill(0);
+    let a=.84;
+    for(let n=8;n<=N;n*=2){
+      let map=Float32Array.from({length:n*n},()=>rand()-.5);
+      for(let y=0;y<N;y++){
+        const v=y*n/N,j=Math.floor(v)*n,j2=(j+n)%(n*n);
+        let fy=v%1;fy*=fy*(3-2*fy);
+        for(let x=0;x<N;x++){
+          const u=x*n/N,i=Math.floor(u),i2=(i+1)%n;
+          let f=u%1;f*=f*(3-2*f);
+          sum[y*N+x]+=a*((1-f)*(map[j+i]*(1-fy)+map[j2+i]*fy)+f*(map[j+i2]*(1-fy)+map[j2+i2]*fy));
+        }
+      }
+      a*=.62;
+    }
+    for(let k=0;k<sum.length;k++)arr[k*4+channel]=clamp(.5+sum[k]*.83)*255;
+  }
+  return arr;
+}
+function webGL(){
+  const g=gl=world.getContext('webgl',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true});
+  if(!g)throw Error('WebGL unavailable');
+  let pr=g.createProgram();
+  function attach(type,src){
+    let shader=g.createShader(type);
+    g.shaderSource(shader,src);g.compileShader(shader);
+    if(!g.getShaderParameter(shader,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(shader));
+    g.attachShader(pr,shader);
+  }
+  attach(g.VERTEX_SHADER,'attribute vec2 pos;void main(){gl_Position=vec4(pos,0.,1.);}');
+  attach(g.FRAGMENT_SHADER,$('fragment').textContent);
+  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr));
+  g.useProgram(pr);
+  const pos=g.getAttribLocation(pr,'pos');
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());
+  g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  g.enableVertexAttribArray(pos);g.vertexAttribPointer(pos,2,g.FLOAT,false,0,0);
+  let u={};for(let key of ['sky','grain','angle','center','res','zoom','item','jump','thumb','tick'])u[key]=g.getUniformLocation(pr,key);
+  for(let i=0;i<2;i++){
+    g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());
+    let mode=i?g.REPEAT:g.CLAMP_TO_EDGE;
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,mode);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,mode);
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,i?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);
+    if(!i)g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,skyImage);
+    else{
+      g.texImage2D(g.TEXTURE_2D,0,g.RGBA,textureSize,textureSize,0,g.RGBA,g.UNSIGNED_BYTE,buildNoise());
+      g.generateMipmap(g.TEXTURE_2D);
+    }
+    g.uniform1i(i?u.grain:u.sky,i);
+  }
+  if(g.getError()!==g.NO_ERROR||g.isContextLost())throw Error('texture initialization failed');
+  return (i,small=false)=>{
+    g.viewport(0,0,world.width,world.height);
+    g.uniform2f(u.res,world.width,world.height);
+    g.uniform2f(u.center,small?.5:cx,small?.5:1-cy);
+    g.uniform2f(u.angle,small?0:yaw,small?0:pitch);
+    g.uniform1f(u.tick,small?0:clock);g.uniform1f(u.item,i);
+    g.uniform1f(u.zoom,small?(i===4?2.2:i===0||i===2?1:1.36):zoom*framing());
+    g.uniform1f(u.thumb,+small);g.uniform1f(u.jump,small?0:motion);
+    g.drawArrays(g.TRIANGLES,0,3);
+  }
+}
+// Low-power canvas rendering when hardware acceleration is disabled.
+function canvasFallback(){
+  const canvas=world.cloneNode();world.replaceWith(canvas);world=canvas;
+  let c=world.getContext('2d');
+  return (i,small=false)=>{
+    let x=world.width,y=world.height,s=Math.min(x*.91,y),a=data[i][4],r=s*.279*(small?1:zoom*framing()*(1-.91*motion));
+    c.fillStyle='#030815';c.fillRect(0,0,x,y);
+    if(!small){
+      c.save();c.globalAlpha=.7;c.filter=['none','hue-rotate(157deg)','grayscale(0.6)','hue-rotate(-26deg)','hue-rotate(65deg)','sepia(1)'][i];
+      let scale=Math.max(x/skyImage.width,y/skyImage.height);
+      c.drawImage(skyImage,(x-skyImage.width*scale)/2,(y-skyImage.height*scale)/2,skyImage.width*scale,skyImage.height*scale);
+      c.restore();
+    }
+    c.save();c.translate(x*(small?.5:cx),y*(small?.5:cy));c.rotate(-.28+Math.sin(yaw)*.22);
+    function rings(side){
+      if(![0,2,3].includes(i))return;
+      c.save();c.scale(1,Math.max(.04,.24+pitch));
+      for(let k=0;k<100;k++){
+        c.globalAlpha=.36+.23*Math.sin(k*21);c.strokeStyle=i===0?'#fbd8a9':a;c.lineWidth=.011*r;
+        if(k>73&&k<79)continue;
+        c.beginPath();c.arc(0,0,r*(1.21+k/110),side,side+Math.PI);c.stroke();
+      }
+      c.restore();
+    }
+    rings(Math.PI);
+    c.save();c.shadowColor=a;c.shadowBlur=r*.27;
+    let l=c.createRadialGradient(-r*.54,-r*.62,r*.03,0,0,r*1.1);
+    for(let [n,color] of [[0,'#fff'],[.3,a],[.74,'#0b1c36'],[.95,'#01030a'],[1,a]])l.addColorStop(n,color);
+    c.fillStyle=i===2?'black':l;c.beginPath();c.arc(0,0,r,0,TAU);c.fill();c.clip();
+    if(i!==2){
+      c.shadowBlur=0;c.strokeStyle=a;c.lineWidth=r*.008;
+      for(let f=0;f<196;f++){
+        c.globalAlpha=.1+.08*Math.sin(f*.61);
+        c.beginPath();c.ellipse(r*Math.sin(yaw+clock*.04+f*.01)*.15,(f/98-1)*r,1.12*r,r*(.08+.03*Math.cos(f)),0,0,TAU);c.stroke();
+      }
+    }
+    c.restore();rings(0);c.restore();
+  };
+}
+const dust=Array.from({length:touchDevice?340:780},()=>[rand(),rand(),rand(),rand()*TAU]);
+function framing(){return portrait?1.09:clamp(w/h/1.54,.82,1)}
+function effects(){
+  ctx.clearRect(0,0,w,h);
+  let x=w*cx,y=h*cy,span=Math.min(h,w*.91),r=span*.279*zoom*framing()*(1-.91*motion)*[1,1,.78,1,.51,.74][current];
+  ctx.save();
+  for(const [a,b,v,phase] of dust){
+    let u=((a*1.12+3+Math.sin(yaw*.76+phase)*.048+v*clock*.0015)%1.12-.06)*w;
+    let k=((b*1.12+3+pitch*v*.094+v*clock*.0009)%1.12-.06)*h;
+    if(motion>0){
+      let dx=u-x,dy=k-y,f=1+(motion*v*3+phase/6)%1;
+      ctx.strokeStyle=v>.5?'#74e4ff':'#e6f5ff';ctx.globalAlpha=motion*(.18+v*.74);ctx.lineWidth=.5+v*1.6;
+      ctx.beginPath();ctx.moveTo(x+dx*f,y+dy*f);ctx.lineTo(x+dx*(f+motion),y+dy*(f+motion));ctx.stroke();
+    }else if((u-x)**2+(k-y)**2>(r+3)**2){
+      let blink=.6+.36*Math.sin(clock*(.8+2*v)+phase),size=.6+v**5*1.55;
+      ctx.fillStyle=phase>4?'#bceaff':'#fff8df';ctx.globalAlpha=blink*(.4+.56*v);ctx.fillRect(u,k,size,size);
+      if(v>.973){ctx.globalAlpha*=.47;ctx.fillRect(u-4,k+.5,10,1);ctx.fillRect(u+.5,k-4,1,10)}
+    }
+  }
+  ctx.restore();
+  if(motion>0){
+    ctx.save();ctx.globalAlpha=Math.pow(motion,6);
+    let glow=ctx.createRadialGradient(x,y,0,x,y,w*.72);glow.addColorStop(0,'white');glow.addColorStop(.38,'#9adfff');glow.addColorStop(1,'#166dec');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);ctx.restore();
+  }
+  if(scan>0){
+    ctx.save();ctx.translate(x,y);let color=data[current][4],R=Math.min(r*1.13,span*.36);
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=7;
+    ctx.beginPath();ctx.arc(0,0,R,-Math.PI/2,TAU*scan-Math.PI/2);ctx.lineWidth=2;ctx.stroke();
+    for(let j=0;j<80;j++){
+      ctx.rotate(TAU/80);ctx.globalAlpha=j<scan*80?.88:.35;ctx.fillRect(-.65,-R-10,1.3,j%5===0?9:4);
+    }
+    ctx.globalAlpha=.9;let dy=R*(scan*2-1),dx=Math.sqrt(Math.max(0,R*R-dy*dy));
+    let grad=ctx.createLinearGradient(0,dy-44,0,dy);
+    grad.addColorStop(0,color+'00');grad.addColorStop(1,color+'55');
+    ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.clip();ctx.fillStyle=grad;ctx.fillRect(-R,dy-44,2*R,44);ctx.fillStyle=color;ctx.fillRect(-dx,dy,2*dx,1.6);
+    ctx.restore();
+  }
+}
+let audio=null,gain=null;
+function tone(f,len,vol,delay=0,end=f){
+  if(!sounding)return;
+  let at=audio.currentTime+delay,osc=audio.createOscillator(),env=audio.createGain();
+  osc.frequency.setValueAtTime(f,at);osc.frequency.exponentialRampToValueAtTime(end,at+len);
+  env.gain.setValueAtTime(.0001,at);env.gain.exponentialRampToValueAtTime(vol,at+Math.min(.3,len*.2));env.gain.exponentialRampToValueAtTime(.0001,at+len);
+  osc.connect(env);env.connect(gain);osc.start(at);osc.stop(at+len+.05);
+}
+function music(){
+  if(!sounding||document.hidden)return;
+  const f=[110,82.41,73.42,130.81,98,146.83][current];
+  [1,1.498,2,3.004].forEach((freq,i)=>tone(freq*f,8,.066/(1+.6*i),i*.52));
+  tone(f*[3,4,4.49,6][Math.floor(rand()*4)],4,.025,2.2);
+}
+function toggleSound(){
+  try{
+    if(!audio){audio=new AudioContext();gain=audio.createGain();gain.connect(audio.destination);setInterval(music,5000)}
+    audio.resume();sounding=!sounding;
+    gain.gain.setTargetAtTime(+sounding*.86,audio.currentTime,.14);
+    $('audio').classList.toggle('on',sounding);setIcon('audio',sounding?'sound':'mute');
+    $('audio').title=sounding?'关闭氛围音乐（M）':'开启氛围音乐（M）';$('audio').setAttribute('aria-label',$('audio').title);
+    music();notice(sounding?'氛围音乐已开启':'已静音');
+  }catch{notice('当前设备无法播放音乐')}
+}
+let timer;
+function notice(text,duration=1900){
+  clearTimeout(timer);$('status').textContent=text;$('status').classList.add('visible');
+  timer=setTimeout(()=>$('status').classList.remove('visible'),duration);
+}
+const buttons=[];
+function makeNodes(){
+  buttons.length=0;$('nodes').textContent='';
+  world.width=world.height=touchDevice?96:164;
+  data.forEach((d,i)=>{
+    paint(i,true);
+    let b=document.createElement('button');b.className='node';
+    b.innerHTML='<span class="disc"><img alt=""><svg><use href="#lock"/></svg></span><span></span>';
+    const icon=b.querySelector('img');
+    try{icon.src=world.toDataURL()}catch(err){
+      icon.style.display='none';
+      b.firstElementChild.style.background='radial-gradient(circle at 30% 25%, white, '+d[4]+' 19%, #020616 75%)';
+    }
+    b.onclick=()=>jumpTo(i);$('nodes').appendChild(b);buttons.push(b);
+  });
+}
+function updateHUD(){
+  let d=data[current],got=found.has(current);
+  $('number').textContent='0'+(current+1)+'　/　'+d[1];
+  $('name').textContent=d[0];$('meta').textContent=d[2]+'　·　距地球 '+d[3]+' 光年';
+  $('progress').textContent=unlocked()?'隐藏坐标已解锁':'回声 '+found.size+' / 5';
+  $('pulse').querySelector('span').textContent=got?'星体档案':'扫描星体';setIcon('pulse',got?'doc':'scan');
+  buttons.forEach((b,i)=>{
+    let locked=i===5&&!unlocked();b.title=locked?'集齐五段回声解锁':data[i][0];
+    b.lastElementChild.textContent=locked?'未知':data[i][0];b.querySelector('img').hidden=locked;
+    b.querySelector('svg').style.display=locked?'':'none';
+    b.classList.toggle('active',current===i);b.classList.toggle('done',found.has(i));b.setAttribute('aria-pressed',String(i===current));
+  });
+}
+function setTour(on){
+  touring=on;tourTime=0;$('tour').classList.toggle('on',on);
+  setIcon('tour',on?'stop':'auto');$('tour').querySelector('span').textContent=on?'暂停巡航':'自动巡航';
+}
+function toggleTour(){
+  if(scan||travel)return;
+  setTour(!touring);
+  if(touring){targetPitch=0;targetZoom=1;notice('自动巡航中 · 每 16 秒跃迁一次')}
+}
+function immersive(){
+  hidden=!hidden;body.classList.toggle('clean',hidden);
+  if(hidden)document.activeElement.blur();
+}
+function jumpTo(i,auto=false){
+  if(travel||scan)return;
+  if(!auto)setTour(false);
+  if(i===5&&!unlocked()){notice('再收集 '+(5-found.size)+' 段回声，解锁隐藏坐标');return}
+  if(i===current){targetZoom=1;targetYaw=Math.round(yaw/TAU)*TAU;targetPitch=0;return}
+  travel={dest:i,elapsed:0,moved:false};
+  body.classList.add('jump');tone(67,1.65,.2,0,552);tone(391,1.3,.06,.51,55);
+}
+function by(step,auto=false){let n=unlocked()?6:5;jumpTo((current+n+step)%n,auto)}
+function scanNow(){
+  if(travel||scan)return;
+  setTour(false);
+  if(found.has(current)){openRecord();return}
+  targetZoom=1;scan=.001;
+  tone(246,1.8,.08,0,494);tone(492,1.7,.035,.03,988);
+}
+let follow=-1;
+function openRecord(){
+  let d=data[current];found.add(current);
+  try{localStorage.setItem('stellarsea.echoes.v1',JSON.stringify([...found]))}catch{}
+  updateHUD();
+  $('record').textContent='ECHO  /  0'+(current+1)+'    ·    '+d[1];
+  $('infoTitle').textContent=d[0];$('desc').textContent=d[5];
+  $('facts').innerHTML=d[6].map((v,i)=>i%2?'<dd>'+v+'</dd>':'<dt>'+v+'</dt>').join('');
+  $('wave').innerHTML=Array.from({length:54},(_,i)=>'<i style="height:'+Math.round(2+rand()*20*Math.sin(i*.059))+'px"></i>').join('');
+  $('echo').textContent=d[7];
+  follow=unlocked()?(found.has(5)?-1:5):data.slice(0,5).findIndex((_,i)=>!found.has(i));
+  $('resume').textContent=follow===5?'前往隐藏双星':follow<0?'继续自由探索':'前往'+data[follow][0];
+  $('info').hidden=false;body.classList.add('reading');$('close').focus();
+}
+function closeRecord(){
+  $('info').hidden=true;body.classList.remove('reading');
+  if(!hidden)$('pulse').focus({preventScroll:true});
+}
+function magnify(delta){
+  if(scan||travel)return;setTour(false);targetZoom=clamp(targetZoom*Math.exp(delta),.52,2.8)
+}
+const fingers=new Map();
+function distance(){let [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+space.onpointerdown=e=>{
+  if(travel||scan)return;
+  setTour(false);space.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+};
+space.onpointermove=e=>{
+  if(!fingers.has(e.pointerId)||travel||scan)return;
+  let f=fingers.get(e.pointerId);
+  if(fingers.size===1){
+    targetYaw-=(e.clientX-f.x)*5/w;targetPitch=clamp(targetPitch+(e.clientY-f.y)*2.6/h,-1.16,1.16);
+    f.x=e.clientX;f.y=e.clientY;
+  }else{
+    let prev=distance();f.x=e.clientX;f.y=e.clientY;
+    if(prev>2)magnify(Math.log(distance()/prev));
+  }
+};
+space.onlostpointercapture=space.onpointercancel=space.onpointerup=e=>fingers.delete(e.pointerId);
+space.onwheel=e=>{e.preventDefault();magnify(clamp(-e.deltaY*.0012,-.24,.24))};
+space.ondblclick=()=>jumpTo(current);
+$('plus').onclick=()=>magnify(.24);$('minus').onclick=()=>magnify(-.24);
+$('tour').onclick=toggleTour;$('audio').onclick=toggleSound;
+$('forward').onclick=()=>by(1);$('back').onclick=()=>by(-1);$('pulse').onclick=scanNow;
+$('hide').onclick=$('show').onclick=immersive;
+$('close').onclick=closeRecord;$('info').onclick=e=>{if(e.target===$('info'))closeRecord()};
+$('resume').onclick=()=>{closeRecord();if(follow>=0)jumpTo(follow)};
+async function full(){
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch{if(!hidden)immersive()}
+}
+$('fullScreen').onclick=full;
+document.onfullscreenchange=()=>setIcon('fullScreen',document.fullscreenElement?'collapse':'full');
+if(!document.fullscreenEnabled)$('fullScreen').hidden=true;
+window.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(!$('info').hidden){
+    if(e.key==='Escape')closeRecord();
+    if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('close')?$('resume'):$('close')).focus()}
+    return;
+  }
+  if(e.repeat&&!['+','=','-'].includes(e.key))return;
+  const actions={ArrowLeft:()=>by(-1),ArrowRight:()=>by(1),' ':toggleTour,h:immersive,m:toggleSound,f:full,s:scanNow,
+    '=':()=>magnify(.2),'+':()=>magnify(.2),'-':()=>magnify(-.2),Escape:()=>{if(hidden)immersive();else if(touring)setTour(false)}};
+  let fn=actions[e.key.toLowerCase()];if(fn){e.preventDefault();fn()}
+};
+function animate(now){
+  let dt=last?Math.min(.12,(now-last)/1000):0;last=now;
+  clock+=dt;
+  if(touring&&!travel){
+    tourTime+=dt;targetYaw+=dt*.075;targetPitch=.26*Math.sin(tourTime*.32);
+    targetZoom=1+.3*Math.sin(tourTime*.19635);
+    if(tourTime>=16)by(1,true);
+  }
+  if(travel){
+    travel.elapsed+=dt;
+    let q=clamp(travel.elapsed/1.65);
+    motion=Math.sin(q*Math.PI)**2;
+    if(q>=.5&&!travel.moved){
+      travel.moved=true;current=travel.dest;targetPitch=pitch=targetYaw=yaw=0;targetZoom=zoom=1;
+      updateHUD();tone(329.63,2,.08);tone(493.9,2,.08,.13);
+    }
+    if(q===1){motion=0;travel=null;body.classList.remove('jump');tourTime=0}
+  }
+  let k=1-Math.exp(-dt*8);
+  yaw+=(targetYaw-yaw)*k;pitch+=(targetPitch-pitch)*k;zoom+=(targetZoom-zoom)*k;
+  if(scan){
+    scan+=dt/2.35;
+    $('pulse').querySelector('span').textContent='扫描 '+Math.floor(clamp(scan)*100)+'%';
+    if(scan>=1){
+      scan=0;tone(392,1.7,.09);tone(587,2,.08,.13);openRecord();
+    }
+  }
+  $('ratio').value=zoom.toFixed(1)+'×';$('ruler').firstElementChild.style.bottom=(100*Math.log(zoom/.52)/Math.log(2.8/.52))+'%';
+  paint(current);effects();raf=requestAnimationFrame(frame);
+}
+function frame(now){
+  if((simpleMode||touchDevice)&&now-last<30){raf=requestAnimationFrame(frame);return}
+  try{animate(now)}catch(err){if(!simpleMode)start(true);else unavailable()}
+}
+function unavailable(){
+  cancelAnimationFrame(raf);
+  body.classList.remove('ready');
+  $('launchText').textContent='画面未能启动。请重试，或将链接复制到手机浏览器打开。';
+  $('simple').textContent='重新加载';$('simple').hidden=false;
+  $('simple').onclick=()=>location.reload();
+}
+function start(simple){
+  cancelAnimationFrame(raf);last=0;
+  simpleMode=simple;
+  try{
+    paint=simple?canvasFallback():webGL();
+    makeNodes();resize();updateHUD();animate(performance.now());
+    if(!simple&&(gl.isContextLost()||gl.getError()!==gl.NO_ERROR))throw Error('first frame unavailable');
+    if(!simple)world.addEventListener('webglcontextlost',e=>{
+      e.preventDefault();if(!simpleMode)start(true)
+    });
+    body.classList.add('ready');
+  }catch(err){console.warn(err);if(!simple)start(true);else unavailable()}
+}
+function launch(missing,forceSimple){
+  if(started)return;
+  started=true;
+  if(missing){
+    skyImage=document.createElement('canvas');skyImage.width=512;skyImage.height=288;
+    const p=skyImage.getContext('2d');
+    if(!p){unavailable();return}
+    const grad=p.createLinearGradient(0,0,120,288);
+    grad.addColorStop(0,'#010611');grad.addColorStop(.56,'#113457');grad.addColorStop(1,'#020512');
+    p.fillStyle=grad;p.fillRect(0,0,512,288);
+  }
+  start(forceSimple);
+}
+window.addEventListener('resize',()=>{if(started)resize()});
+$('launchText').textContent='正在载入星云…';
+$('simple').onclick=()=>launch(true,true);
+setTimeout(()=>{if(!started)$('simple').hidden=false},3000);
+setTimeout(()=>launch(true,false),10500);
+skyImage.onload=()=>launch(false,false);
+skyImage.onerror=()=>launch(true,false);
+skyImage.src=imagePath;
+
+</script>
+</body></html>
